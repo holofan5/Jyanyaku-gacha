@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雀役ガチャ 雀牌録</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="麻雀の役を札にしたカードガチャゲーム。無料のガチャを引いて1,299種の役札を図鑑に集め、実績の解除やポイント交換も楽しめる。深緑の雀卓と金色の札のデザイン。ガチャシミュレーター、コレクションゲーム。">
+<meta name="description" content="麻雀の役1,299種をカードで集める無料のガチャゲーム。非公式ファンゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
@@ -385,7 +388,35 @@ main{flex:1 0 auto;width:100%}
 @media(max-width:600px){#howEx td,#howEx th{padding-left:6px;padding-right:6px}.exi{grid-template-columns:1fr}.pull.exb{width:100%}.ptbar .pt small{display:none}}
 @media(prefers-reduced-motion:reduce){#exBtn.can{animation:none}}
 </style>
-<body>
+<style>
+/* V1.1 fixes: table scrollers and very narrow phones */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+@media(max-width:400px){th,td{padding:7px 6px;font-size:13px}nav.tabs a{padding:8px 8px;font-size:14px}}
+@media(max-width:600px){.hd{flex-wrap:nowrap;gap:7px}.logo{min-width:0;gap:7px}.logo>div{min-width:0}.logo h1{font-size:18px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}.stat{gap:2px;font-size:11px;white-space:nowrap}.stat b{font-size:15px}.iconbtn{flex:none;padding:0 6px}}
+@media(max-width:370px){.logo .tile{display:none}.logo h1{font-size:17px}}
+@media(max-width:340px){.logo h1{font-size:15px}.stat b{font-size:14px}.hd{gap:5px}nav.tabs a{padding:8px 7px;font-size:13px}}
+
+/* save & transfer (V1.1 data fix) */
+.svst{margin:0 0 10px;font-weight:700;font-size:14px;line-height:1.5}
+.svst.ok{color:#a9e6bb}.svst.ng{color:#ffb9ad}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.bkc{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);min-width:0}
+.bkc h4{margin:0 0 6px;font-size:16px;color:var(--gold2)}
+.bksm{font-size:13px;color:var(--sub);margin:0 0 12px;line-height:1.6}
+.bkc textarea{display:block;width:100%;box-sizing:border-box;margin-top:12px;font:16px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;word-break:break-all;min-height:96px}
+.bkc textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.bkc #bkIn{margin-top:0}
+.gbtn{border:1px solid var(--gold);color:#241703;background:linear-gradient(180deg,#fff0b8,var(--gold) 55%,#b98a2c);font-weight:800;border-radius:999px;padding:10px 18px;min-height:44px;font-size:14px;cursor:pointer}
+.gbtn:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.bknote{margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:rgba(217,180,91,.12);font-size:14px;line-height:1.6}
+.bknote p{margin:0}.bknote .row{margin-top:10px}
+.mh{font:800 22px/1.35 var(--mincho);margin:0 0 12px;padding-right:44px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
+.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.cmp .n{text-align:right;white-space:nowrap}
+.cmp tbody th{white-space:nowrap;color:var(--sub);font-weight:700}
+@media(max-width:400px){.cmp th,.cmp td{padding:7px 6px;font-size:13px}}
+</style><body>
 <header>
  <div class="wrap">
   <div class="hd">
@@ -423,6 +454,7 @@ main{flex:1 0 auto;width:100%}
       <span class="pt">ポイント <b id="ptNow">0</b>pt<small>1枚ツモるごとに1pt</small></span>
       <button class="ghost" id="exBtn">ポイント交換所</button>
      </div>
+     <div class="bknote" id="bkNote" hidden></div>
      <div class="links">
       <button class="ghost" id="rateBtn">提供割合を見る</button>
       <a class="ghost" href="#asobikata" style="text-decoration:none;display:inline-flex;align-items:center">遊び方</a>
@@ -479,10 +511,19 @@ main{flex:1 0 auto;width:100%}
 
  <section class="view" id="v-kiroku">
   <h2>記録・設定</h2>
-  <p class="lead">データはこのブラウザ(LocalStorage)に保存され、ページを閉じても残ります。</p>
+  <p class="lead">記録はこのブラウザに自動で保存され、ページを閉じても残ります。消えたときに備えて、下の「データの保存と引き継ぎ」で引き継ぎコードを控えておくと安心です。</p>
   <div class="blk"><div class="kv" id="kv"></div><div class="sharebar"><a class="xbtn" id="xRec" target="_blank" rel="noopener"></a></div></div>
   <div class="blk"><h3>レア度別の引き当て記録</h3><div class="scroll"><table id="rtab"></table></div></div>
   <div class="blk"><h3>ツモ履歴（新しい順・最大60件）</h3><div class="hist" id="hist"></div></div>
+  <div class="blk" id="bk"><h3>データの保存と引き継ぎ</h3>
+   <p class="svst ok" id="svSt"></p>
+   <p class="lead" style="margin-bottom:14px">記録は、いま開いているブラウザ（アプリ）の中だけに保存されます。別のブラウザ・アプリ・端末で開くと別の記録になり、閲覧データの削除や、長いあいだ開かなかったときにブラウザが消してしまうこともあります。<b>引き継ぎコード</b>を作ってメモ帳などに貼っておけば、記録が消えても元に戻せます。別の端末への引き継ぎにも使えます。</p>
+   <div class="bkgrid">
+    <div class="bkc"><h4>1. コードを作って控える</h4><p class="bksm" id="bkLast"></p><button class="gbtn" id="bkMake">引き継ぎコードを作る</button>
+     <div id="bkOut" hidden><textarea id="bkCode" rows="3" readonly aria-label="引き継ぎコード"></textarea><div class="row" style="margin-top:10px;align-items:center"><button class="gbtn" id="bkCopy">コピーする</button><span class="bksm" id="bkLen" style="margin:0"></span></div><p class="bksm" style="margin:10px 0 0">コードには記録だけが入っています（名前などは入りません）。他の人に渡すと、その人も同じ記録を読み込めます。</p></div></div>
+    <div class="bkc"><h4>2. コードから復元する</h4><p class="bksm">控えておいたコードを貼り付けて「読み込む」を押してください。今の記録と合わせるか、置き換えるかを選べます。</p><textarea id="bkIn" rows="3" placeholder="ここに引き継ぎコードを貼り付け" aria-label="引き継ぎコードの入力"></textarea><div class="row" style="margin-top:10px"><button class="ghost" id="bkLoad">読み込む</button></div></div>
+   </div>
+  </div>
   <div class="blk"><h3>データ管理</h3><p class="lead" style="margin-bottom:12px">リセットすると、集めた札・ツモ回数・履歴・実績・ポイントがすべて消えます。</p><button class="danger" id="resetBtn">データをリセットする</button></div>
  </section>
 
@@ -535,9 +576,9 @@ main{flex:1 0 auto;width:100%}
    <ul>
     <li><b>図鑑</b>：集めた札を一覧できます。未入手は「？？？」のシルエット。レア度・分類・入手状況で絞り込めます。</li>
     <li><b>実績</b>：ツモ回数、図鑑の登録数、レア度の初入手、10連の引きなどで解除される全<span class="achN">126</span>種の実績です。解除すると画面上部にお知らせが出ます。</li>
-    <li><b>記録・設定</b>：ツモ回数、ポイント、レア度ごとの実測率、最近の履歴を確認できます。ポイント交換で引いた札は履歴に「交換」と表示されます。データのリセットもここから。</li>
+    <li><b>記録・設定</b>：ツモ回数、ポイント、レア度ごとの実測率、最近の履歴を確認できます。ポイント交換で引いた札は履歴に「交換」と表示されます。引き継ぎコードの作成・読み込みと、データのリセットもここから。</li>
     <li><b>Xでシェア</b>：ツモ結果、札の詳細、図鑑の達成率、実績の解除数を、リンクとハッシュタグ付きでXに投稿できます。投稿前に文章を確認・編集できます。</li>
-    <li><b>保存</b>：記録はお使いのブラウザに自動保存されます。別の端末やブラウザには引き継がれません。</li>
+    <li><b>保存と引き継ぎ</b>：記録はお使いのブラウザに自動保存されます。同じブラウザで複数のタブを開いても、記録はまとめて保存されます。ブラウザ・アプリ・端末が変わると別の記録になるので、「記録・設定」で<b>引き継ぎコード</b>を作って控えておけば、記録が消えたときの復元や別の端末への引き継ぎができます。</li>
    </ul>
   </div>
   <div class="blk">
@@ -554,7 +595,7 @@ main{flex:1 0 auto;width:100%}
    <h3>1. 収集する情報</h3>
    <p>雀役ガチャ（以下「本作」）は、氏名・メールアドレスなどの個人情報を収集しません。アカウント登録もありません。</p>
    <h3>2. 端末内への保存</h3>
-   <p>集めた札、ツモ回数、ツモ履歴、実績、ポイント、効果音の設定を、お使いのブラウザのLocalStorageに保存します。この情報は端末内にのみ保存され、制作者を含む外部には送信されません。</p>
+   <p>集めた札、ツモ回数、ツモ履歴、実績、ポイント、効果音の設定を、お使いのブラウザのLocalStorageと、予備としてIndexedDBに保存します。この情報は端末内にのみ保存され、制作者を含む外部には送信されません。</p><p>「引き継ぎコード」は、これらの記録を文字列にしたものです。コードは画面に表示されるだけで、どこにも送信されません。保管場所はご自身で選んでください。他の人に渡すと、その人も同じ記録を読み込めます。</p>
    <h3>3. 外部サービス</h3>
    <ul>
     <li>文字の表示に Google Fonts（Google LLC）のフォントを読み込みます。その際、GoogleがIPアドレスなどのアクセス情報を取得する場合があります。取り扱いはGoogleのプライバシーポリシーに従います。</li>
@@ -564,7 +605,7 @@ main{flex:1 0 auto;width:100%}
    <h3>4. Cookie・広告・解析</h3>
    <p>本作自体はCookie、広告、アクセス解析ツールを使用していません。</p>
    <h3>5. データの削除</h3>
-   <p>「記録・設定」画面のリセットボタン、またはブラウザのサイトデータ削除で、保存データをすべて消去できます。</p>
+   <p>「記録・設定」画面のリセットボタン、またはブラウザのサイトデータ削除で、保存データをすべて消去できます。控えた引き継ぎコードは、保管した場所から削除してください。</p>
    <h3>6. 改定</h3>
    <p>本ポリシーは必要に応じて改定することがあります。改定後の内容は本ページに掲載した時点で有効になります。</p>
    <h3>7. お問い合わせ</h3>
@@ -592,7 +633,7 @@ main{flex:1 0 auto;width:100%}
    <h3>第5条（掲載内容）</h3>
    <p>役の翻数・成立条件・名称はルールや地域によって異なります。本作の解説は一例であり、正確性や公式ルールとの一致を保証するものではありません。</p>
    <h3>第6条（免責）</h3>
-   <p>ブラウザのデータ削除や端末の変更などによる保存データの消失、その他本作の利用によって生じた損害について、制作者は責任を負いません。</p>
+   <p>ブラウザのデータ削除や端末の変更などによる保存データの消失、その他本作の利用によって生じた損害について、制作者は責任を負いません。大切な記録は、引き継ぎコードで控えておいてください。</p>
    <h3>第7条（変更・公開終了）</h3>
    <p>制作者は、予告なく本作の内容を変更し、または公開を終了することがあります。</p>
    <h3>第8条（著作権）</h3>
@@ -606,7 +647,7 @@ main{flex:1 0 auto;width:100%}
  <nav aria-label="フッター">
   <a href="#asobikata">遊び方</a><a href="#terms">利用規約</a><a href="#privacy">プライバシーポリシー</a>
  </nav>
- <p class="fan">雀役ガチャ V1.0 ・ 収録 <span id="ftTotal">0</span>種 ・ 非公式ファンゲーム</p>
+ <p class="fan">雀役ガチャ V1.1 ・ 収録 <span id="ftTotal">0</span>種 ・ 非公式ファンゲーム</p>
  <p class="fan">翻数や成立条件はルール・地域によって異なる場合があります。</p>
  <div class="credit">Created by holofan5</div>
 </footer>
@@ -683,7 +724,7 @@ const RAW=`
 海底摸月|ハイテイモーユエ|UC|1翻|std|その局の最後のツモ牌(海底牌)で和了する。海底撈月とも呼ばれる。|234m 678m 345p 789s 3z +3z
 河底撈魚|ホウテイラオユイ|UC|1翻|std|その局の最後の捨て牌(河底牌)でロン和了する。|123p 456p 789m 22s 57s +6s
 四開槓|スーカイカン|UC|流局|ryu|2人以上で合計4回槓が行われると途中流局。1人で4回なら四槓子の可能性が残る。|_1111m _2222p _3333s _4444z
-満貫|マンガン|UC|5翻|pt|5翻、または4翻40符・3翻70符以上。子8000点・親12000点。|~子 8000点 / 親 12000点
+満貫|マンガン|R|5翻|pt|5翻、または4翻40符・3翻70符以上。子8000点・親12000点。|~子 8000点 / 親 12000点
 燕返し|ツバメガエシ|UC|1翻|loc|他家の立直宣言牌でロン和了する。ルールによっては満貫扱い。|234m 567m 789p 44s 68s +7s
 十二落抬|シーアルラオタイ|UC|1翻|loc|4面子すべてを鳴き、手牌1枚の裸単騎で和了する。|_123m _456p _789s _777z 9m +9m
 四帰一|スーキーイー|UC|1翻|loc|槓をせずに同じ牌4枚を手牌で使い切る(例：222と234)。中国ルールでは2番。|222m 234m 567p 88s 34s +5s
@@ -807,14 +848,14 @@ const RAW3=`
 青ノ洞門|アオノドウモン|UR|役満|loc|風牌1種と、筒子の2・4・8、發で作る対々和。耶馬渓のトンネルにちなむ語呂合わせ役。|222p 444p 888p 111z 6z +6z
 人和|レンホー|UR|役満(倍満)|loc|子が自分の第1ツモより前に、鳴きが入らない状態で他家の捨て牌でロン和了する。|~第1ツモ前に ロン!
 石の上にも三年|イシノウエニモサンネン|UR|役満|loc|ダブル立直をかけた後、海底摸月または河底撈魚で和了する。|~ダブリー → 海底 / 河底
-大車輪|ダイシャリン|UR|役満|loc|2〜8筒の対子だけで作る七対子。並んだ筒子を車輪に見立てた。|22p 33p 44p 55p 66p 77p 8p +8p
-大竹林|ダイチクリン|UR|役満|loc|大車輪の索子版。2〜8索の対子だけで作る七対子。|22s 33s 44s 55s 66s 77s 8s +8s
-大数隣|ダイスーリン|UR|役満|loc|大車輪の萬子版。2〜8萬の対子だけで作る七対子。|22m 33m 44m 55m 66m 77m 8m +8m
+大車輪|ダイシャリン|LR|役満|loc|2〜8筒の対子だけで作る七対子。並んだ筒子を車輪に見立てた。|22p 33p 44p 55p 66p 77p 8p +8p
+大竹林|ダイチクリン|LR|役満|loc|大車輪の索子版。2〜8索の対子だけで作る七対子。|22s 33s 44s 55s 66s 77s 8s +8s
+大数隣|ダイスーリン|LR|役満|loc|大車輪の萬子版。2〜8萬の対子だけで作る七対子。|22m 33m 44m 55m 66m 77m 8m +8m
 百万石|ヒャクマンゴク|UR|役満|loc|萬子だけで手を作り、数字の合計を100以上にする。加賀百万石にちなむ。|999m 888m 789m 666m 7m +7m
 四連刻|スーレンコー|UR|役満|loc|同じ色で数字が連続する刻子を4つ作る(444・555・666・777など)。|444p 555p 666p 777p 1z +1z
 一色四順|イッショクスージュン|UR|役満|loc|同じ色で同じ順子を4組作る。|234s 234s 234s 234s 9m +9m
-十三不塔|シーサンプーター|UR|役満|loc|配牌と第1ツモの14枚に面子・搭子が1つも無く、対子が1つだけの状態。|1m 4m 8m 2p 6p 9p 3s 7s 1z 2z 5z 6z 7z +7z
-十四不塔|シースープーター|UR|役満|loc|十三不塔の上位版で、十三無靠(シーサンウーシー)とも呼ぶ。14枚に面子・搭子どころか対子すら1つも無い状態。|1m 4m 7m 2p 6p 9p 3s 7s 1z 2z 3z 5z 6z +7z
+十三不塔|シーサンプーター|LR|役満|loc|配牌と第1ツモの14枚に面子・搭子が1つも無く、対子が1つだけの状態。|1m 4m 8m 2p 6p 9p 3s 7s 1z 2z 5z 6z 7z +7z
+十四不塔|シースープーター|LR|役満|loc|十三不塔の上位版で、十三無靠(シーサンウーシー)とも呼ぶ。14枚に面子・搭子どころか対子すら1つも無い状態。|1m 4m 7m 2p 6p 9p 3s 7s 1z 2z 3z 5z 6z +7z
 推不倒|トゥイプータオ|UR|役満|loc|上下を逆さにしても同じ模様に見える牌(1234589筒・245689索・白)だけで作る。|123p 345p 888p 456s 5z +5z
 一色双龍会|イッショクソウリュウカイ|UR|役満|loc|同じ色で123と789を2組ずつ作り、同じ色の5を雀頭にする。|123m 123m 789m 789m 5m +5m
 破回八連荘|ハカイパーレンチャン|UR|役満|loc|他家の八連荘を阻止して和了すると、その和了が役満扱いになる。|~親7連荘 ~→ 阻止!
@@ -1870,6 +1911,92 @@ NASA|ナサ|SR|作中役|manga|7と3だけで作る七対子。|77m 77m 33m 33p 
 一筒撈魚|イーピンラオユイ|SR|8点|kr|韓国麻雀で、最後の捨て牌でロン和了し、その和了牌が一筒である(河底撈魚の一筒版)。|123m 456m 789p 23p 11z ~河底でロン +1p
 懸賞(韓国麻雀)|ケンショウ|C|1点/枚(最大4点)|kr|韓国麻雀で、和了牌と同じ牌が手牌14枚の中にある枚数だけ1枚1点を加算する(最大4点)。|123m 456m 789p 22p 11z ~同じ牌3枚で3点 +2p
 `;</script>
+<script>const RAW11=`
+赤牌一色|アカパイイーソー|XR|ダブル役満|orig|赤五萬・赤五筒・赤五索と、赤三・赤七などの特殊赤牌だけで和了る。対々和の形が基本。|000m 000p 000s r333p r7s +r7s
+よろしく|ヨロシク|LR|役満(四暗刻単騎と複合)|neta|4・6・4・9の暗刻(4は2種類)と任意の1枚の単騎待ちで和了る。四暗刻単騎と複合する。|444m 666p 444s 999m 1z +1z
+現行犯逮捕|ゲンコウハンタイホ|UR|役満|orig|他家のリーチ宣言牌でロン和了し、その和了牌が赤五(赤五萬・赤五筒・赤五索)である。|234m 678m 34p 345s 99s ~リーチ宣言牌 +0p
+警察24時|ケイサツニジュウヨジ|LR|役満(門前のみ)|orig|門前で、手牌14枚の数字の合計がちょうど24の形で和了る。字牌は0と数え、1枚以上含むこと。|111m 222m 123p 234s 5z +5z
+宇宙誕生|ビッグバン|LR|役満|orig|一筒(ビッグバンの一点)を雀頭にし、残りの4面子をすべて九筒(無数の星々)の刻子・槓子で作る。|999p 999p 999p 999p 1p +1p
+真・不死鳥|シンフシチョウ|LR|役満|orig|フリテンでリーチし、他家の和了牌を1回以上見逃したあと、海底か嶺上開花でツモ和了る。|234m 567m 345p 678s 9s ~フリテン立直 +9s
+二進法|バイナリコード|LR|役満|orig|一萬・一筒・一索(1)と白(0)の4種類の牌だけで、4面子1雀頭(対々和形)を作って和了る。|111m 111p 111s 555z 1p +1p
+覆水盆に返る|フクスイボンニカエル|LR|役満|orig|その局に自分が捨てた牌と同じ牌を、その後すべてツモって手牌に戻した状態で和了る。|111m 555p 999s 234s 7z ~河の牌を全回収 +7z
+運命の支配者|クロノス|XR|トリプル役満|orig|和了るたびに1翻→2翻→3翻→4翻→満貫→跳満→倍満→三倍満と1段ずつ上げ、オーラスで役満を和了る。|~1翻→…→三倍満 ~オーラスで役満
+針の穴|ハリノアナ|LR|役満|orig|場に3枚見えているラス牌の単騎・嵌張・辺張待ちを、門前のまま一発か海底でツモ和了る。|123m 456m 789p 13s 99s ~ラス牌 +2s
+創世神話|ビッグバンジェネシス|XR|5倍役満|orig|親の天和で配牌が純正九蓮宝燈か国士無双13面待ち。和了牌がドラで赤ドラ入り、他家全員の配牌に字牌がない。|1112340678999p +5p ~天和
+静寂|サイレンス|LR|役満|orig|その局、4人全員がポン・チー・カン・リーチを一度もせず、誰も字牌を捨てていない状態で門前ツモ和了る。|123m 456m 789p 345s 7z ~誰も鳴かず +7z
+青春に悔いなし|セイシュンニクイナシ|UC|2翻(鳴くと青春に悔いあり1翻)|loc|發と中の刻子を含む門前の和了。鳴いた場合は「青春に悔いあり」となる。|666z 777z 234m 567p 9s +9s
+稲妻リーチ|イナズマリーチ|R|1翻(和了点倍)|loc|1万点棒を供託して立直し、1翻加算のうえ和了点を倍にする。|234m 567m 345p 678s 2s +2s ~1万点棒供託
+萬混|マンホン|UR|役満|sa|萬子2〜8を抜いた三人麻雀で、一萬・九萬と字牌だけを使って和了する(萬子混一色)。|111m 999m 111z 222z 5z +5z
+喜槓|シーガン|UC|明槓扱い|db|長春麻雀で、配牌に中・發・白が1枚ずつあれば、さらして1つの明槓として数える。|_567z 123m 456p 789s 5s +5s
+七風|チーフォン|R|1番|yn|臨滄麻雀で、鳴かれずに東南西北白發中を重複なく7枚続けて捨てると和了となる。|~字牌7種を連続で捨てる
+地龍|ディーロン|R|20分|gz|貴州麻雀で、1組をポンし残りを全て対子にして、そのポン牌の4枚目で和了する。|_222m 33p 55p 77s 88s 99m +2m
+二八将|アルバージャン|C|1番|db|鞍山麻雀で、二か八の数牌(色は問わない)の対子を雀頭にして和了る。|_777z 123m 789p 456s 8s +8s
+大寛張|ダークワンジャン|UC|大牌|gz|貴州麻雀で、同じ色の147・258・369のいずれか3枚だけを待つ三面待ちで和了る。|23456m 234p 567s 99s +7m
+喜漂|シーピャオ|UC|6倍|db|遼源麻雀で、中・發・白1枚ずつの組「喜」を1つ含み、ほかをすべて刻子にした対々形で和了る。|567z 111m 999p _222s 4s +4s
+揺さぶり|ユサブリ|SSR|特別役|west|門前で、1色に刻子2つ、別の色に順子2つを作り、風牌1枚と三元牌1枚を加えて和了る。|111m 555m 234p 678p 1z +5z
+海賊旗|カイゾクキ|SSR|特別役|west|門前で、同じ色の順子4つに、白の対子(または中と發を1枚ずつ)を加えて和了る。|123s 345s 567s 789s 5z +5z
+おはじき|オハジキ|SSR|特別役|west|門前で、隣が同じ色にならない1〜9と、種類の違う三元牌2枚・風牌2枚に、1〜9の1枚を加える。|147m 258p 369s 12z 56z +4m
+紅ワラタ|ベニワラタ|UR|リミット|west|中の刻子と發の対子に、赤の索子・赤の筒子・萬子の刻子を1つずつ加えて和了る。|777z 6z 111s 333p 555m +6z
+ブルーマウンテンズ|ブルーマウンテンズ|UR|リミット|west|發の刻子に、筒子の刻子3つと、2・3・4・5・8・9筒のいずれかの雀頭を加えて和了る。|666z 222p 444p 888p 9p +9p
+沈丁花|ジンチョウゲ|UR|リミット|west|中と白の刻子に、赤の索子と緑の索子の刻子を1つずつ、索子の雀頭を加えて和了る。|777z 555z 111s 222s 3s +3s
+柳模様の皿|ヤナギモヨウノサラ|UR|リミット|west|發の刻子に、1筒と8筒の刻子、赤の筒子(3・5・6・7・9)の刻子と雀頭を加えて和了る。|666z 111p 888p 333p 5p +5p
+クリスマスの祝い|クリスマスノイワイ|LR|ダブルリミット|west|同じ色の2と5の刻子に、中と發の刻子、白の雀頭を加えて和了る。|222m 555m 777z 666z 5z +5z
+三重の南|サンジュウノミナミ|UR|リミット|west|1・9以外の刻子を3色に1つずつ作り、南の刻子と發の雀頭を加えて和了る。|222m 444p 666s 222z 6z +6z
+井戸の底の月|イドノソコノツキ|UR|リミット|west|門前で、筒子の順子4つと、1筒の雀頭で和了る。|123p 345p 567p 789p 1p +1p
+シンドクラブの手|シンドクラブノテ|UR|7000点(カラチ式)|west|字牌7種を1枚ずつ、1色目に2と5、2色目に5、3色目に1・1・7・8をそろえて和了る。|25s 5p 178m 1234z 567z +1m
+花牌ロン|ハナパイロン|SR|1マン(6ファン)|vn|他家が捨てた花牌か鬼牌を、必要な牌の代わりとしてロン和了する。|123m 456p 789s 234s 5p +5p ~和了牌は捨てられた花牌
+一九対々|イーチュートイトイ|SR|1マン(6ファン)|vn|すべての面子を刻子(槓子)で作り、1の刻子と9の刻子を1つずつ以上含めて和了る。|111m 999p 555s 777s 3m +3m
+字牌入り全順子|ジハイイリゼンジュンツ|R|3ファン|vn|4つの面子をすべて順子にし、字牌を雀頭にして和了る。|234m 567p 345s 678s 1z +1z
+風の驚異|カゼノキョウイ|UR|リミット(ムンバイ式)|west|3色を1枚ずつ混ぜた順子3つに、風牌か三元牌の刻子と、風牌の雀頭を加えて和了る。|267m 358p 467s 111z 2z +2z
+ウェントワース|ウェントワース|SSR|3点(NZ大会)|west|發の刻子と東の対子に、同じ色で数字が連続する刻子3つを加えて和了る。|333s 444s 555s 666z 1z +1z
+朝飯前|アサメシマエ|C|1翻|orig|東1局0本場で、5巡目までにツモ和了る。|123m 456p 789s 234s 7z ~5巡目まで +7z
+一番星|イチバンボシ|C|1翻|orig|その半荘で最初の和了を、一萬・一筒・一索のいずれかを和了牌にして決める。|234m 567p 789s 23s 99p ~半荘最初 +1s
+隠し味|カクシアジ|C|1翻|orig|立直をかけないダマテンのまま、赤五を和了牌にして和了る。|123m 789p 46s 345s 11z ~ダマテン +0s
+渡りに船|ワタリニフネ|C|1翻|orig|上家が捨てた牌でロン和了し、その和了牌がドラである。|234m 567p 345s 78s 99m ~上家から +6s
+腹八分目|ハラハチブンメ|C|1翻|orig|ちょうど8巡目にツモ和了る。|234m 456p 678s 88m 67p ~8巡目 +8p
+雨上がり|アメアガリ|C|1翻|orig|流局した直後の局で、その局の最初の和了を決める。|123p 456p 789m 345s 5z ~流局の次局 +5z
+三つ星|ミツボシ|C|1翻|orig|三筒(三つの星)の刻子を含めて和了る。|333p 456m 789s 234s 6z +6z
+寄り道|ヨリミチ|C|1翻|orig|一度テンパイしたあと手を組み替え、別の待ちに変えてから和了る。|234m 567p 345s 678s 9m ~待ち替え +9m
+両手に花|リョウテニハナ|UC|1翻|orig|花牌を2枚抜いたあと、両面待ちで和了る。|234m 567p 345s 99s 45m ~花牌2枚 +6m
+大入り|オオイリ|UC|1翻|orig|その局で4人全員が1回以上鳴いたあとで和了る。|_234m 567p 345s 99s 45m ~全員が鳴いた +3m
+ゾロ目|ゾロメ|UC|1翻|orig|配牌を取るときのサイコロが同じ目(ゾロ目)だった局で和了る。|123m 456p 789s 33s 45p ~ゾロ目の局 +6p
+通せんぼ|トオセンボ|UC|1翻|orig|他家が立直を宣言した直後、その人の次のツモ番が来る前にロン和了る。|123m 456m 789p 56s 22z ~立直の直後 +7s
+鬼は外|オニハソト|UC|1翻|orig|河に中(鬼)を3枚以上捨てたうえで、白(福)の刻子を含めて和了る。|555z 123m 456p 789s 2z ~河に中3枚 +2z
+一休み|ヒトヤスミ|UC|1翻|orig|自分が和了も放銃もしない局が3局続いたあとで和了る。|234m 345p 456s 77m 89p ~3局お休み +7p
+双六|スゴロク|UC|1翻|orig|配牌時のサイコロの出目の合計と同じ数字の牌で和了る。|123m 456p 78s 345s 11z ~出目の合計9 +9s
+手土産|テミヤゲ|UC|1翻|orig|リーチ棒などの供託が2本以上たまった局で和了り、すべて持ち帰る。|123m 456p 789s 234m 1z ~供託2本 +1z
+花見|ハナミ|UC|1翻|orig|花牌の「春」を抜いたあと、五筒(桜)を和了牌にして和了る。|234m 678s 345s 46p 99m ~春の花牌 +5p
+影武者|カゲムシャ|UC|1翻|orig|ドラ表示牌と同じ牌(ドラの影)の刻子を含めて和了る。|444p 123m 567s 789s 2z ~表示牌が4筒 +2z
+虎の子|トラノコ|R|2翻|orig|赤五萬・赤五筒・赤五索の3枚をすべて手牌に含めて和了る。|340m 406p 067s 111z 9m +9m
+五月雨|サミダレ|R|2翻|orig|五萬・五筒・五索をそれぞれ含み、5の牌を合計5枚以上使って和了る。|345m 555p 456s 789m 1z +1z
+獅子奮迅|シシフンジン|R|2翻|orig|四(し)の刻子を、色を変えて2つ以上含めて和了る。|444m 444p 123s 678s 5z +5z
+千里眼|センリガン|R|2翻|orig|立直後、ツモる前に和了牌の名前を言い当て、その牌でツモ和了る。|234m 567m 345p 678s 9s ~言い当てた +9s
+三つ子の魂|ミツゴノタマシイ|R|2翻|orig|三萬・三筒・三索の対子をすべて含む七対子で和了る。|33m 33p 33s 77m 22p 99s 5z +5z
+夜桜|ヨザクラ|R|2翻|orig|北(夜)の刻子と、五筒(桜)の刻子を含めて和了る。|444z 555p 123m 678s 9m +9m
+待ち伏せ|マチブセ|R|2翻|orig|他家の河に3枚以上ある牌のスジの待ちで、その他家からロン和了る。|123m 456m 789p 56s 22z ~スジ待ち +4s
+根比べ|コンクラベ|R|2翻|orig|残りツモが10枚を切るまでテンパイを崩さずに粘り、そこから和了る。|234m 567p 345s 678s 9p ~残り10枚 +9p
+一夜城|イチヤジョウ|R|2翻|orig|1巡のあいだに2回鳴いてテンパイし、次の巡目までに和了る。|_234m _567p 345s 99s 45m ~1巡で2回鳴き +6m
+嵐の前|アラシノマエ|R|2翻|orig|他家2人以上が立直している中、ダマテンのままロン和了る。|123m 456p 789s 34s 55z ~2人が立直中 +2s
+千鳥足|チドリアシ|R|2翻|orig|2局続けて、嵌張(カンチャン)待ちで和了る。|234m 567p 345s 99s 13m ~2局連続 +2m
+七並べ|シチナラベ|R|2翻|orig|萬子・筒子・索子の7を含む順子を1つずつ作って和了る。|567m 678p 789s 234s 1z +1z
+二人三脚|ニニンサンキャク|SR|満貫|orig|2と3の数牌だけで手牌を作る(順子は作れないので刻子と雀頭になる)。|222m 333m 222p 333s 2s +2s
+桜吹雪|サクラフブキ|SR|満貫|orig|五筒(桜の花)と白(雪)の刻子を含み、筒子と字牌だけで和了る。|555p 555z 123p 789p 2z +2z
+八方美人|ハッポウビジン|SR|満貫|orig|すべての面子と雀頭に8の数牌を含めて和了る。|678m 888p 789s 678p 8s +8s
+起承転結|キショウテンケツ|SR|満貫|orig|1・2・3・4から始まる順子(123・234・345・456)を1つずつ作る。色は問わない。|123m 234p 345s 456m 7z +7z
+天地人|テンチジン|SR|満貫|orig|一(天)・九(地)・五(人)の刻子を1つずつ含めて和了る。色は問わない。|111m 999p 555s 234m 6z +6z
+雪だるま|ユキダルマ|SR|満貫|orig|白(顔)の刻子に、一筒と八筒(雪玉)の刻子を重ねた形を含めて和了る。|555z 111p 888p 345m 6s +6s
+表裏一体|ヒョウリイッタイ|SR|満貫|orig|立直して和了り、表ドラと裏ドラが同じ牌になる。|234m 567p 345s 678s 9m ~ドラ=裏ドラ +9m
+鳳凰|ホウオウ|SR|満貫|orig|一索(鳥)の刻子に、中(赤い羽)と發(緑の羽)の刻子を加えて和了る。|111s 777z 666z 234m 9p +9p
+富士山|フジサン|SR|満貫|orig|白(山頂の雪)の刻子と、同じ色の一気通貫(すそ野)を作って和了る。|123p 456p 789p 555z 1z +1z
+初夢|ハツユメ|SSR|倍満|orig|一萬(一富士)・二索(二鷹)・三筒(三茄子)の刻子をすべて含めて和了る。|111m 222s 333p 456m 9p +9p
+竹取物語|タケトリモノガタリ|SSR|倍満|orig|索子(竹)の面子を4つ作り、一筒(月)を雀頭にして和了る。|123s 456s 789s 222s 1p +1p
+七福神|シチフクジン|SSR|倍満|orig|手牌14枚のうち、7の数牌がちょうど7枚になる形で和了る。|777m 777p 567s 234s 1z +1z
+三々九度|サンサンクド|SSR|倍満|orig|三の刻子を3色そろえ(三色同刻)、九の雀頭を加えて和了る。|333m 333p 333s 456m 9p +9p
+打ち上げ花火|ウチアゲハナビ|SSR|倍満|orig|立直の一発目のツモで槓をし、その嶺上牌でツモ和了る(一発と嶺上開花の複合)。|2222m 567p 345s 678s 9p ~一発で嶺上 +9p
+天下泰平|テンカタイヘイ|UR|役満|orig|4人全員がテンパイのまま迎えた最後の捨て牌(河底)で、ロン和了る。|123m 456p 789s 234s 7z ~全員テンパイ +7z
+画竜点睛|ガリョウテンセイ|UR|役満|orig|清一色の一気通貫を、最後に5の嵌張待ちを埋めて完成させて和了る。|123s 46s 789s 222s 99s +5s
+八岐大蛇|ヤマタノオロチ|UR|役満|orig|8の数牌を8枚使って和了る(8の刻子2つなど)。|888m 888p 678s 789s 1z +1z
+`;</script>
 <script>
 {
 const CATS={std:'通常役',loc:'ローカル役',chn:'中国麻雀',twn:'台湾麻雀',hk:'香港麻雀',sc:'四川麻雀',cs:'長沙麻雀',tj:'天津麻雀',sh:'上海麻雀',wh:'武漢麻雀',db:'東北麻雀',fj:'福州麻雀',hz:'杭州麻雀',sg:'シンガポール麻雀',cmb:'複合役',ken:'懸賞',pt:'点数',ryu:'流局',old:'古役',jpv:'東天紅・ブー麻雀',manga:'作品由来',fan:'ファン考案',my:'マレーシア麻雀',gd:'広東麻雀',west:'欧米の麻雀',zj:'中庸麻雀',kr:'韓国麻雀',vn:'ベトナム麻雀',ph:'フィリピン麻雀',yn:'雲南麻雀',nb:'寧波麻雀',bj:'北京麻雀',sa:'三人麻雀',nc:'江西麻雀',hb:'湖北麻雀',js:'江蘇麻雀',gz:'貴州麻雀',hun:'湖南麻雀',zhe:'浙江麻雀',hi:'海南麻雀',hen:'河南麻雀',ah:'安徽麻雀',sd:'山東麻雀',sx:'山西麻雀',snx:'陝西麻雀',hbe:'河北麻雀',nm:'内蒙古麻雀',gs:'西北の麻雀',cq:'重慶麻雀',gx:'広西麻雀',cz:'潮汕・客家麻雀',th:'タイ麻雀',id:'インドネシア麻雀',game:'ゲーム由来',neta:'ネタ役',expo:'万博記念役',bat:'罰則',orig:'本作オリジナル'};
@@ -1880,7 +2007,7 @@ const MI=r=>r[0]==='M';
 const RL=r=>MI(r)?'-'+r.slice(1):r;
 const LV={C:0,UC:0,R:1,SR:2,SSR:3,UR:4,LR:5,XR:7,MC:0,MUC:0,MR:1,MSR:2,MSSR:3,MUR:4,MLR:6};
 const SC=r=>LV[r]*2+(MI(r)?0:1);
-const CARDS=(RAW+RAW2+RAW3+RAW4+RAW5+RAW6+RAW7+RAW8+RAW9+(typeof RAW10==='string'?RAW10:'')).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const [name,yomi,r,han,cat,desc,hand]=l.split('|');return {id:i+1,name,yomi,r,han,cat,desc,hand:hand||''}});
+const CARDS=(RAW+RAW2+RAW3+RAW4+RAW5+RAW6+RAW7+RAW8+RAW9+(typeof RAW10==='string'?RAW10:'')+(typeof RAW11==='string'?RAW11:'')).split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{const [name,yomi,r,han,cat,desc,hand]=l.split('|');return {id:i+1,name,yomi,r,han,cat,desc,hand:hand||''}});
 const BYR={};RARS.forEach(r=>BYR[r]=CARDS.filter(c=>c.r===r));
 const N=CARDS.length;
 const $=s=>document.querySelector(s);
@@ -1888,18 +2015,83 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=n=>String(n).padStart(3,'0');
 const fmt=t=>{if(!t)return'—';const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 
-/* ---------- save (V1.0 key kept) ---------- */
-const KEY='jyakuGacha.v1';
-const blank=()=>({owned:{},first:{},pulls:0,byR:Object.fromEntries(RARS.map(r=>[r,0])),hist:[],last:[],snd:true,tens:0,ach:{},fl:{},days:0,lastDay:'',pt:0,ptTotal:0,exN:0,exBy:{}});
-let ptGrant=0;
+/* ---------- save (V1.0 key kept) ----------
+   main key + backup key + IndexedDB copy. Every write first reads what is stored and merges
+   anything another tab (or an older version of the page) wrote, so progress is never overwritten
+   by a stale copy. rst = time of an intentional reset/replace; born = when a save line started. */
+const KEY='jyakuGacha.v1',BAK=KEY+'.bak',BROKEN=KEY+'.broken';
+const blank=()=>({owned:{},first:{},pulls:0,byR:Object.fromEntries(RARS.map(r=>[r,0])),hist:[],last:[],snd:true,tens:0,ach:{},fl:{},days:0,lastDay:'',pt:0,ptTotal:0,exN:0,exBy:{},sv:0,ts:0,born:0,rst:0,bkAt:0,bkP:0,bkNx:0});
+const EXCOST={sr:30,ssr:80,ur:200,lr:800,new:120};
+const NUMK=['pulls','tens','days','pt','ptTotal','exN','sv','ts','born','rst','bkAt','bkP','bkNx'];
+let ptGrant=0,lastRaw=null,saveOK=true,saveWarned=false,recovered=0;
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'&&s.owned){const b=blank(),o=Object.assign(b,s,{owned:obj(s.owned),first:obj(s.first),byR:Object.assign(b.byR,obj(s.byR)),ach:obj(s.ach),fl:obj(s.fl),exBy:obj(s.exBy)});
- if(!Array.isArray(o.hist))o.hist=[];if(!Array.isArray(o.last))o.last=[];o.snd=o.snd!==false;
- ['pulls','tens','days','pt','ptTotal','exN'].forEach(k=>{o[k]=Math.max(0,Math.floor(+o[k]||0))});
- if(typeof s.pt!=='number'){o.pt=o.ptTotal=o.pulls;ptGrant=o.pulls}
- return o}}catch(e){}return blank()}
+const int=v=>Math.max(0,Math.floor(+v||0));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const canStore=(()=>{try{const k=KEY+'.t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
+const INAPP=/Twitter|Line\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|TikTok|BytedanceWebview/i.test(navigator.userAgent||'');
+function norm(s){
+ if(!s||typeof s!=='object'||Array.isArray(s)||!s.owned||typeof s.owned!=='object')return null;
+ const b=blank(),o=Object.assign(b,s,{owned:{},first:{},byR:b.byR,ach:{},fl:Object.assign({},obj(s.fl)),exBy:{}});
+ const ow=obj(s.owned);for(const id in ow){const v=int(ow[id]);if(v&&int(id)>0)o.owned[id]=v}
+ const fs=obj(s.first);for(const id in fs){const v=+fs[id];if(v>0)o.first[id]=v}
+ const br=obj(s.byR);for(const r in br)o.byR[r]=int(br[r]);
+ const xb=obj(s.exBy);for(const k in xb)o.exBy[k]=int(xb[k]);
+ const ac=obj(s.ach);for(const k in ac)if(ac[k])o.ach[k]=+ac[k]||1;
+ o.hist=Array.isArray(s.hist)?s.hist.filter(h=>h&&int(h.id)>0).slice(0,60):[];
+ o.last=Array.isArray(s.last)?s.last.filter(x=>int(x)>0).slice(0,10):[];
+ o.snd=s.snd!==false;o.lastDay=typeof s.lastDay==='string'?s.lastDay:'';
+ NUMK.forEach(k=>{o[k]=int(o[k])});
+ if(typeof s.pt!=='number'){o.pt=o.ptTotal=o.pulls;ptGrant=Math.max(ptGrant,o.pulls)}
+ return o}
+function parse(raw){if(raw==null)return null;try{return norm(JSON.parse(raw))}catch(e){return null}}
+const sig=s=>[s.pulls,s.exN,Object.keys(s.owned).length,Object.keys(s.ach).length,s.rst].join();
+/* union of two saves of the same play: nothing either side has is dropped */
+function union(a,b){
+ const hi=b.pulls+b.exN>a.pulls+a.exN?b:a,lo=hi===a?b:a,m=JSON.parse(JSON.stringify(hi));
+ m.snd=a.snd;
+ for(const id in lo.owned)if(lo.owned[id]>(m.owned[id]||0))m.owned[id]=lo.owned[id];
+ for(const id in lo.first)if(!m.first[id]||lo.first[id]<m.first[id])m.first[id]=lo.first[id];
+ for(const r in lo.byR)if(lo.byR[r]>(m.byR[r]||0))m.byR[r]=lo.byR[r];
+ for(const k in lo.ach)if(!m.ach[k]||lo.ach[k]<m.ach[k])m.ach[k]=lo.ach[k];
+ for(const k in lo.fl)if(lo.fl[k]&&!m.fl[k])m.fl[k]=lo.fl[k];
+ let extra=0;for(const k in lo.exBy)if(lo.exBy[k]>(m.exBy[k]||0)){extra+=(lo.exBy[k]-(m.exBy[k]||0))*(EXCOST[k]||0);m.exBy[k]=lo.exBy[k]}
+ ['pulls','tens','days','ptTotal','exN','sv','ts','rst','bkAt','bkP','bkNx'].forEach(k=>{if(lo[k]>m[k])m[k]=lo[k]});
+ m.pt=Math.max(0,hi.pt+(m.ptTotal-hi.ptTotal)-extra);
+ if(lo.days>hi.days)m.lastDay=lo.lastDay;
+ const seen=new Set();m.hist=hi.hist.concat(lo.hist).filter(h=>{const q=h.id+':'+h.t;if(seen.has(q))return false;seen.add(q);return true}).sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,60);
+ m.born=Math.max(m.rst,Math.min(a.born||b.born,b.born||a.born));
+ return m}
+/* a reset or a "replace" wins over any copy that started before it */
+function combine(a,b){
+ if(!b)return a;if(!a)return b;
+ if(a.rst!==b.rst){const n=a.rst>b.rst?a:b,o=n===a?b:a;if(o.born<n.rst)return n}
+ return union(a,b)}
+function load(){
+ const rm=LS.get(KEY),rb=LS.get(BAK),m=parse(rm),b=parse(rb);lastRaw=rm;
+ if(rm!==null&&!m)LS.set(BROKEN,rm);
+ if(m&&rb===null)LS.set(BAK,rm);
+ const s=m&&b?combine(m,b):(m||b);
+ if(!s)return blank();
+ if(!m||sig(s)!==sig(m))recovered=1;
+ return s}
 let st=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('この環境では保存できませんでした')}}
+/* IndexedDB copy: a second place in this browser, read back at start-up */
+let idbP=null,idbT=0,idbV=null;
+function idbOpen(){if(!idbP)idbP=new Promise(res=>{try{const r=indexedDB.open('jyakuGacha',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return idbP}
+function idbFlush(){clearTimeout(idbT);if(idbV===null)return;const v=idbV;idbV=null;idbOpen().then(db=>{if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(v,'save')}catch(e){}})}
+function idbPut(s){idbV=s;clearTimeout(idbT);idbT=setTimeout(idbFlush,300)}
+function idbGet(){return idbOpen().then(db=>db?new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get('save');q.onsuccess=()=>res(typeof q.result==='string'?q.result:null);q.onerror=()=>res(null)}catch(e){res(null)}}):null)}
+/* take in what another tab wrote since we last read or wrote */
+function syncIn(){const raw=LS.get(KEY);if(raw===null||raw===lastRaw)return false;lastRaw=raw;const o=parse(raw);if(!o){LS.set(BROKEN,raw);return false}st=combine(st,o);return true}
+function save(){
+ const raw=LS.get(KEY);
+ if(raw!==null&&raw!==lastRaw){const o=parse(raw);if(o)st=combine(st,o);else LS.set(BROKEN,raw)}
+ st.sv++;st.ts=Date.now();if(!st.born)st.born=st.ts;
+ const s=JSON.stringify(st);
+ saveOK=LS.set(KEY,s);
+ if(saveOK){lastRaw=s;LS.set(BAK,s)}
+ else if(!saveWarned){saveWarned=true;setTimeout(()=>toast('この環境では記録を保存できませんでした。「記録・設定」の引き継ぎコードで控えておいてください',5200),0)}
+ idbPut(s)}
 let tt;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||2200)}
 
 /* ---------- tile art (SVG sprite) ---------- */
@@ -1910,26 +2102,26 @@ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="$
 const stick=(x,y,c,h,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot||0})"><rect x="-2.3" y="${-h/2}" width="4.6" height="${h}" rx="2.2" fill="${c}"/><rect x="-.6" y="${-h/2+1.5}" width="1.2" height="${h-3}" rx=".6" fill="#fff" opacity=".5"/><rect x="-2.7" y="-.8" width="5.4" height="1.6" rx=".8" fill="${c}" stroke="#fff" stroke-width=".5"/></g>`;
 const PIN={2:[[15,11,6,'g'],[15,29,6,'b']],3:[[8,8,5,'b'],[15,20,5,'r'],[22,32,5,'g']],4:[[9,11,5,'b'],[21,11,5,'g'],[9,29,5,'g'],[21,29,5,'b']],5:[[8,9,4.6,'b'],[22,9,4.6,'g'],[15,20,4.6,'r'],[8,31,4.6,'g'],[22,31,4.6,'b']],6:[[9,8,4.2,'g'],[21,8,4.2,'g'],[9,21,4.2,'r'],[21,21,4.2,'r'],[9,32,4.2,'r'],[21,32,4.2,'r']],7:[[7,6,3.6,'g'],[15,9,3.6,'g'],[23,12,3.6,'g'],[9,23,4,'r'],[21,23,4,'r'],[9,33,4,'r'],[21,33,4,'r']],8:[[9,6,3.9,'b'],[21,6,3.9,'b'],[9,15.3,3.9,'b'],[21,15.3,3.9,'b'],[9,24.6,3.9,'b'],[21,24.6,3.9,'b'],[9,34,3.9,'b'],[21,34,3.9,'b']],9:[[7,8,3.7,'b'],[15,8,3.7,'b'],[23,8,3.7,'b'],[7,20,3.7,'r'],[15,20,3.7,'r'],[23,20,3.7,'r'],[7,32,3.7,'g'],[15,32,3.7,'g'],[23,32,3.7,'g']]};
 const SOU={2:[[15,11,'g',13],[15,29,'g',13]],3:[[15,11,'g',13],[9,29,'g',13],[21,29,'g',13]],4:[[9,11,'g',13],[21,11,'g',13],[9,29,'g',13],[21,29,'g',13]],5:[[8,11,'g',13],[22,11,'g',13],[15,20,'r',13],[8,29,'g',13],[22,29,'g',13]],6:[[7,11,'g',13],[15,11,'g',13],[23,11,'g',13],[7,29,'g',13],[15,29,'g',13],[23,29,'g',13]],7:[[15,7,'r',10],[7,21,'g',10],[15,21,'g',10],[23,21,'g',10],[7,33,'g',10],[15,33,'g',10],[23,33,'g',10]],8:[[6,11,'g',13,16],[12,11,'g',13,-16],[18,11,'g',13,16],[24,11,'g',13,-16],[6,29,'g',13,-16],[12,29,'g',13,16],[18,29,'g',13,-16],[24,29,'g',13,16]],9:[[7,8,'g',10],[15,8,'r',10],[23,8,'g',10],[7,20,'g',10],[15,20,'r',10],[23,20,'g',10],[7,32,'g',10],[15,32,'r',10],[23,32,'g',10]]};
-function face(d,s){
- const n=+d,red=n===0,v=red?5:n;
+function face(d,s,fr){
+ const n=+d,red=n===0||!!fr,v=n===0?5:n;
  if(s==='m')return `<text x="15" y="17.5" font-size="15" fill="${red?K.r:K.k}" ${FT}>${KAN[v]}</text><text x="15" y="36.5" font-size="16" fill="${K.r}" ${FT}>萬</text>`;
  if(s==='p'){if(v===1)return `<circle cx="15" cy="20" r="11.6" fill="#fff" stroke="${K.g}" stroke-width="2.4"/><circle cx="15" cy="20" r="8.2" fill="none" stroke="${K.r}" stroke-width="2"/><circle cx="15" cy="20" r="4.8" fill="${K.b}"/><circle cx="15" cy="20" r="1.7" fill="#fff"/>`;return PIN[v].map(([x,y,r,c])=>dot(x,y,r,red?K.r:K[c])).join('')}
  if(s==='s'){if(v===1)return `<ellipse cx="15" cy="23" rx="6.6" ry="8" fill="${K.g}"/><ellipse cx="15" cy="23.5" rx="3.2" ry="5" fill="#7fc9a3"/><circle cx="15" cy="11" r="4.3" fill="${K.r}"/><circle cx="16.4" cy="10.2" r="1.05" fill="#fff"/><path d="M18.8 11.4 22.4 12.5 18.8 13.4Z" fill="#e0a020"/><path d="M11 30.5 7.5 37.5M15 31.5V38.5M19 30.5 22.5 37.5" stroke="${K.b}" stroke-width="2" stroke-linecap="round"/>`;return SOU[v].map(([x,y,c,h,rt])=>stick(x,y,red?K.r:K[c],h,rt)).join('')}
  if(n===5)return `<rect x="6" y="7" width="18" height="26" rx="2.5" fill="none" stroke="${K.b}" stroke-width="2.2"/><rect x="8.6" y="9.6" width="12.8" height="20.8" rx="1.5" fill="none" stroke="${K.b}" stroke-width=".8"/>`;
  return `<text x="15" y="28.5" font-size="22" fill="${n===6?K.g:n===7?K.r:K.k}" ${FT}>${HON[n]}</text>`;
 }
-$('#tileDefs').innerHTML=['m','p','s'].flatMap(s=>[0,1,2,3,4,5,6,7,8,9].map(d=>`<symbol id="t-${d}${s}" viewBox="0 0 30 40">${face(d,s)}</symbol>`)).join('')+[1,2,3,4,5,6,7].map(d=>`<symbol id="t-${d}z" viewBox="0 0 30 40">${face(d,'z')}</symbol>`).join('');
-const tname=(d,s)=>s==='z'?HON[+d]:(+d===0?'赤五':KAN[+d])+SUIT[s];
-function tile(d,s,cls){return `<span class="tile ${cls||''}" role="img" aria-label="${tname(d,s)}"><svg viewBox="0 0 30 40"><use href="#t-${d}${s}"/></svg></span>`}
+$('#tileDefs').innerHTML=['m','p','s'].flatMap(s=>[0,1,2,3,4,5,6,7,8,9].map(d=>`<symbol id="t-${d}${s}" viewBox="0 0 30 40">${face(d,s)}</symbol>`+(d>0?`<symbol id="t-r${d}${s}" viewBox="0 0 30 40">${face(d,s,1)}</symbol>`:''))).join('')+[1,2,3,4,5,6,7].map(d=>`<symbol id="t-${d}z" viewBox="0 0 30 40">${face(d,'z')}</symbol>`).join('');
+const tname=(d,s,r)=>s==='z'?HON[+d]:(+d===0?'赤五':(r?'赤':'')+KAN[+d])+SUIT[s];
+function tile(d,s,cls,r){r=r&&s!=='z'&&+d>0;return `<span class="tile ${cls||''}" role="img" aria-label="${tname(d,s,r)}"><svg viewBox="0 0 30 40"><use href="#t-${r?'r':''}${d}${s}"/></svg></span>`}
 function hand(str){return str.split(' ').filter(Boolean).map(tok=>{
  if(tok[0]==='~')return `<span class="lbl">${esc(tok.slice(1))}</span>`;
- let call=false,win=false;if(tok[0]==='_'){call=true;tok=tok.slice(1)}if(tok[0]==='+'){win=true;tok=tok.slice(1)}
+ let call=false,win=false,rd=false;if(tok[0]==='_'){call=true;tok=tok.slice(1)}if(tok[0]==='+'){win=true;tok=tok.slice(1)}if(/^r\d/.test(tok)){rd=true;tok=tok.slice(1)}
  const m=tok.match(/^(\d+)([mpsz])$/);if(!m)return `<span class="lbl">${esc(tok)}</span>`;
- return (win?'<span class="gap"></span>':'')+[...m[1]].map((d,i)=>tile(d,m[2],(call&&i===0?'call':'')+(win?' win':''))).join('')+'<span class="gap"></span>';
+ return (win?'<span class="gap"></span>':'')+[...m[1]].map((d,i)=>tile(d,m[2],(call&&i===0?'call':'')+(win?' win':''),rd)).join('')+'<span class="gap"></span>';
 }).join('')}
 const hw=t=>[...t].reduce((a,ch)=>a+(ch.charCodeAt(0)<256?.36:.64),0);
-function units(str){let u=0;for(let t of str.split(' ').filter(Boolean)){if(t[0]==='~'){u+=hw(t.slice(1))+.32;continue}let call=0,win=0;if(t[0]==='_'){call=1;t=t.slice(1)}if(t[0]==='+'){win=1;t=t.slice(1)}const m=t.match(/^(\d+)([mpsz])$/);if(!m){u+=hw(t)+.32;continue}u+=m[1].length*.85+call*.22+.27+win*.27}return u}
-const isTxt=h=>!/(^|\s)[_+]?\d+[mpsz]/.test(h);
+function units(str){let u=0;for(let t of str.split(' ').filter(Boolean)){if(t[0]==='~'){u+=hw(t.slice(1))+.32;continue}let call=0,win=0;if(t[0]==='_'){call=1;t=t.slice(1)}if(t[0]==='+'){win=1;t=t.slice(1)}if(/^r\d/.test(t))t=t.slice(1);const m=t.match(/^(\d+)([mpsz])$/);if(!m){u+=hw(t)+.32;continue}u+=m[1].length*.85+call*.22+.27+win*.27}return u}
+const isTxt=h=>!/(^|\s)[_+]?r?\d+[mpsz]/.test(h);
 const nf=s=>{const l=[...s].length;return l<=3?15:l<=4?13.5:l<=5?12:l<=6?10.5:l<=8?9:l<=10?7.8:6.8};
 document.querySelectorAll('[data-t]').forEach(e=>{const m=e.dataset.t.match(/(\d)([mpsz])/);e.outerHTML=tile(m[1],m[2])});
 
@@ -1976,7 +2168,7 @@ window.addEventListener('hashchange',route);
 const ownedN=()=>CARDS.filter(c=>st.owned[c.id]).length;
 const pct=()=>(ownedN()/N*100).toFixed(1);
 const bestR=()=>{const o=RARS.filter(r=>BYR[r].some(c=>st.owned[c.id])).sort((a,b)=>SC(b)-SC(a));return o.find(r=>!MI(r))||o[0]};
-function renderHeader(){$('#hdOwned').textContent=ownedN();$('#ptNow').textContent=(st.pt||0).toLocaleString();$('#exBtn').classList.toggle('can',(st.pt||0)>=EXMIN);$('#hdPulls').textContent=st.pulls.toLocaleString();const b=$('#sndBtn');b.textContent=st.snd?'音 ON':'音 OFF';b.setAttribute('aria-pressed',st.snd);
+function renderHeader(){renderSave();$('#hdOwned').textContent=ownedN();$('#ptNow').textContent=(st.pt||0).toLocaleString();$('#exBtn').classList.toggle('can',(st.pt||0)>=EXMIN);$('#hdPulls').textContent=st.pulls.toLocaleString();const b=$('#sndBtn');b.textContent=st.snd?'音 ON':'音 OFF';b.setAttribute('aria-pressed',st.snd);
  setX($('#xTop'),`麻雀の役を集めるガチャゲーム「雀役ガチャ」で遊んでいます！ 図鑑 ${ownedN()}/${N}種`)}
 function renderRecent(){const ids=(st.last||[]).filter(id=>CARDS[id-1]);$('#recent').innerHTML=ids.length?ids.map(id=>card(CARDS[id-1],{count:true})).join(''):'<div class="empty" style="grid-column:1/-1">まだツモっていません。上の「1回引く」から始めましょう。</div>'}
 const rchip=r=>`<div><b class="r${r}">${RL(r)}</b><span>${RATE[r]}%</span></div>`;
@@ -1990,7 +2182,7 @@ const rateHead='<thead><tr><th>レア度</th><th class="n">確率</th><th class=
 /* how to play (static parts) */
 $('#howRates').innerHTML=rateHead+'<tbody>'+rateRows()+'</tbody>';
 $('#howCard').innerHTML=card(CARDS[0]);
-$('#legend').innerHTML=[['萬子','123456789m'],['筒子','123456789p'],['索子','123456789s'],['字牌','1234567z'],['赤ドラ','0m 0p 0s'],['鳴き・和了','_123m ~鳴いた面子 +5p ~和了牌']].map(([k,h])=>`<b>${k}</b><div class="hand lg">${hand(h)}</div>`).join('');
+$('#legend').innerHTML=[['萬子','123456789m'],['筒子','123456789p'],['索子','123456789s'],['字牌','1234567z'],['赤ドラ','0m 0p 0s'],['特殊赤牌','r3p r7s'],['鳴き・和了','_123m ~鳴いた面子 +5p ~和了牌']].map(([k,h])=>`<b>${k}</b><div class="hand lg">${hand(h)}</div>`).join('');
 $('#howCats').innerHTML=Object.entries(CATS).map(([k,v])=>[v,CARDS.filter(c=>c.cat===k).length]).filter(x=>x[1]).map(([v,n])=>`<div>${v}<b>${n}種</b></div>`).join('');
 
 /* collection */
@@ -2040,8 +2232,8 @@ function detail(id,list){
  openModal(`${card(c)}<div class="dt"><div class="cat">No.${pad(c.id)} ・ ${CATS[c.cat]}</div><h3>${esc(c.name)}</h3><div style="color:var(--sub);letter-spacing:.08em">${esc(c.yomi)}</div><div class="meta"><span><b class="r${c.r}">${RL(c.r)}</b> ${RNAME[c.r]}</span><span>${esc(c.han)}</span><span>所持 ×${st.owned[id]}</span><span>初入手 ${fmt(st.first[id])}</span></div><p>${esc(c.desc)}</p><div class="handbox"><div class="hand lg${isTxt(c.hand)?' txt':''}">${hand(c.hand)}</div></div><div style="font-size:13px;color:var(--sub)">牌姿は一例です（光る牌が和了牌、横向きは鳴いた面子）。翻数・条件はルールにより異なります。</div><div class="row"><button class="ghost" data-nav="-1">← 前の札</button><button class="ghost" data-nav="1">次の札 →</button>${xBtn(`雀役ガチャで ${RL(c.r)}「${c.name}」(${c.han}) をゲット！`,'この札をシェア')}</div></div>`);
 }
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.mx'))return closeModal();const nb=e.target.closest('[data-nav]');if(nb&&navList.length){cur=(cur+ +nb.dataset.nav+navList.length)%navList.length;detail(navList[cur])}const a=e.target.closest('[data-act]');if(a)acts[a.dataset.act]()});
-const acts={reset(){st=Object.assign(blank(),{snd:st.snd});save();closeModal();refresh();renderGrid();renderRec();renderAch();toast('データをリセットしました')},cancel(){closeModal()}};
-$('#resetBtn').addEventListener('click',()=>openModal(`<h3 style="font:800 24px var(--mincho);margin:0 0 10px">本当にリセットしますか？</h3><p style="color:var(--sub)">集めた${ownedN()}種の札、${st.pulls}回分のツモ記録、解除した${achN()}件の実績がすべて消えます。この操作は元に戻せません。</p><div class="row"><button class="danger" data-act="reset">リセットする</button><button class="ghost" data-act="cancel">やめる</button></div>`,'sm'));
+const acts={reset(){const now=Date.now();st=Object.assign(blank(),{snd:st.snd,rst:now,born:now});save();closeModal();refresh();renderGrid();renderRec();renderAch();toast('データをリセットしました')},cancel(){closeModal()}};
+$('#resetBtn').addEventListener('click',()=>openModal(`<h3 style="font:800 24px var(--mincho);margin:0 0 10px">本当にリセットしますか？</h3><p style="color:var(--sub)">集めた${ownedN()}種の札、${st.pulls}回分のツモ記録、解除した${achN()}件の実績、ポイントがすべて消えます。この操作は元に戻せません。リセット前に引き継ぎコードを作っておけば、あとで読み込んで戻せます。</p><div class="row"><button class="danger" data-act="reset">リセットする</button><button class="ghost" data-act="cancel">やめる</button></div>`,'sm'));
 $('#rateBtn').addEventListener('click',()=>openModal(`<h3 style="font:800 24px var(--mincho);margin:0 0 6px">提供割合</h3><p style="color:var(--sub);margin:0 0 12px">レア度を抽選した後、そのレア度の札から均等に1枚が選ばれます。10連も1回ずつ同じ確率です。</p><div class="scroll"><table>${rateHead}<tbody>${rateRows()}</tbody></table></div><p style="color:var(--sub);font-size:13px;margin:12px 0 0">合計 ${N}種。ガチャは無料で、何度でも引けます。</p>`,'sm'));
 
 /* card clicks anywhere */
@@ -2051,7 +2243,7 @@ document.addEventListener('keydown',e=>{
  if(modal.classList.contains('on')&&navList.length&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&mbox.querySelector('[data-nav]')){cur=(cur+(e.key==='ArrowRight'?1:-1)+navList.length)%navList.length;detail(navList[cur])}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-id]')){e.preventDefault();e.target.click()}
 });
-$('#sndBtn').addEventListener('click',()=>{st.snd=!st.snd;save();renderHeader();sfx('click')});
+$('#sndBtn').addEventListener('click',()=>{syncIn();st.snd=!st.snd;save();renderHeader();sfx('click')});
 
 /* ---------- achievements (123) ---------- */
 const BYN={};CARDS.forEach(c=>{if(!BYN[c.name])BYN[c.name]=c});
@@ -2170,7 +2362,7 @@ function rollR(){const rs=RARS.filter(r=>BYR[r].length),tot=rs.reduce((a,r)=>a+R
 const pick=arr=>arr[Math.floor(rnd()*arr.length)];
 let busy=false,skip=false,revealDone=false;
 function pull(n){
- if(busy)return;busy=true;sfx('click');
+ if(busy)return;busy=true;syncIn();askPersist();sfx('click');
  const res=[];
  for(let i=0;i<n;i++){const r=rollR(),c=pick(BYR[r]),isNew=!st.owned[c.id];st.owned[c.id]=(st.owned[c.id]||0)+1;if(isNew)st.first[c.id]=Date.now();st.pulls++;st.byR[r]=(st.byR[r]||0)+1;st.hist.unshift({id:c.id,t:Date.now()});res.push({c,isNew})}
  if(n===10)st.tens=(st.tens||0)+1;
@@ -2189,7 +2381,7 @@ const pf=v=>v>=10?v.toFixed(1):v.toFixed(2);
 function exHtml(){const P=st.pt||0;return `<div class="exw"><h2>ポイント交換所</h2><p class="exnow">所持ポイント <b>${P.toLocaleString()}</b>pt<span>累計 ${(st.ptTotal||0).toLocaleString()}pt ・ 交換 ${(st.exN||0).toLocaleString()}回</span></p><p class="exnote">ガチャで札を1枚ツモるごとに<b>1pt</b>（10連なら10pt）たまります。ポイントは確定ツモ1回と交換できます。交換で出る札の確率は、下に書いたとおりです（対象のレア度の中で通常の確率の比率のまま振り分け、そのレア度の札から均等に1枚）。交換で引いた札にはポイントが付かず、ツモ回数にも数えません。</p><div class="exl">${EXS.map(e=>{const rs=exRates(e),ok=rs.length&&P>=e.cost;return `<div class="exi"><div><h4>${e.n}</h4><p>${e.nw?'まだ持っていない札が必ず出ます（マイナス役は出ません）。<br>':''}${rs.length?rs.map(([r,v])=>`<span class="nw"><b class="r${r}">${RL(r)}</b> ${pf(v)}%</span>`).join(' '):'対象の札をすべて入手済みです'}</p></div><button class="pull exb" data-ex="${e.k}"${ok?'':' disabled'}>${e.cost.toLocaleString()}pt<small>${!rs.length?'交換できません':P>=e.cost?'交換する':'あと'+(e.cost-P).toLocaleString()+'pt'}</small></button></div>`}).join('')}</div></div>`}
 function openEx(){if(busy&&!revealDone)return;openModal(exHtml(),'ex')}
 function exPull(k){
- const e=EXS.find(x=>x.k===k);if(!e||busy)return;
+ const e=EXS.find(x=>x.k===k);if(!e||busy)return;syncIn();
  const pool=exPool(e);if(!pool.length)return toast('対象の札をすべて入手済みです');
  if((st.pt||0)<e.cost)return toast(`ポイントが足りません（あと${e.cost-(st.pt||0)}pt）`);
  busy=true;sfx('click');
@@ -2271,9 +2463,92 @@ async function reveal(res,o){
  $('#again1').addEventListener('click',()=>pull(1));$('#again10').addEventListener('click',()=>pull(10));$('#rvClose').addEventListener('click',closeRv);$('#rvEx').addEventListener('click',openEx);
 }
 
+/* ---------- backup / transfer code ---------- */
+const fmtDT=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function zflow(stream,bytes){const w=stream.writable.getWriter();w.write(bytes).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await new Response(stream.readable).arrayBuffer())}
+function packObj(s){
+ const ids=Object.keys(s.owned).map(Number).filter(id=>id>=1&&id<=N&&s.owned[id]>0).sort((x,y)=>(s.first[x]||0)-(s.first[y]||0)||x-y);
+ const k=[],c=[],t=[];let pi=0,pt=0;
+ for(const id of ids){k.push(id-pi);pi=id;c.push(s.owned[id]);const f=Math.round((s.first[id]||0)/1000);t.push(f-pt);pt=f}
+ const a={};for(const x in s.ach)a[x]=Math.round(s.ach[x]/1000);
+ return {v:1,k,c,t,p:s.pulls,n:s.tens,r:RARS.map(r=>s.byR[r]||0),a,f:s.fl,d:s.days,y:s.lastDay,q:s.pt,Q:s.ptTotal,x:s.exN,X:s.exBy,h:s.hist.map(h=>[h.id,Math.round((h.t||0)/1000)].concat(h.ex?[1]:[])),l:s.last,R:Math.round(s.rst/1000),B:Math.round(s.born/1000),T:Math.round(Date.now()/1000)}}
+function unpackObj(o){
+ if(!o||o.v!==1||!Array.isArray(o.k)||!Array.isArray(o.c)||!Array.isArray(o.t)||o.k.length!==o.c.length)throw new Error('form');
+ const s=blank();let id=0,t=0;
+ o.k.forEach((d,i)=>{id+=Math.floor(+d||0);t+=Math.floor(+o.t[i]||0);if(id>=1&&id<=N){s.owned[id]=int(o.c[i])||1;if(t>0)s.first[id]=t*1000}});
+ Object.assign(s,{pulls:int(o.p),tens:int(o.n),days:int(o.d),lastDay:typeof o.y==='string'?o.y:'',pt:int(o.q),ptTotal:int(o.Q),exN:int(o.x),rst:int(o.R)*1000,born:int(o.B)*1000,bkAt:int(o.T)*1000,bkP:int(o.p),fl:obj(o.f),exBy:obj(o.X)});
+ if(Array.isArray(o.r))RARS.forEach((r,i)=>{s.byR[r]=int(o.r[i])});
+ const a=obj(o.a);for(const x in a)if(+a[x]>0)s.ach[x]=a[x]*1000;
+ if(Array.isArray(o.h))s.hist=o.h.filter(Array.isArray).slice(0,60).map(h=>Object.assign({id:int(h[0]),t:int(h[1])*1000},h[2]?{ex:1}:{})).filter(h=>h.id>=1&&h.id<=N);
+ if(Array.isArray(o.l))s.last=o.l.map(int).filter(x=>x>=1&&x<=N).slice(0,10);
+ return norm(s)}
+async function encodeCode(s){
+ const js=JSON.stringify(packObj(s)),u=new TextEncoder().encode(js);
+ try{if(typeof CompressionStream!=='function')throw 0;return 'JG1-'+b64u(await zflow(new CompressionStream('deflate'),u))}catch(e){return 'JG0-'+b64u(u)}}
+async function decodeCode(text){
+ const m=String(text||'').replace(/\s+/g,'').match(/JG([01])-([A-Za-z0-9_-]+)/);
+ if(!m)throw new Error('none');
+ let u=ub64(m[2]);
+ if(m[1]==='1'){if(typeof DecompressionStream!=='function')throw new Error('old');u=await zflow(new DecompressionStream('deflate'),u)}
+ return unpackObj(JSON.parse(new TextDecoder().decode(u)))}
+let pend=null,codeBusy=false;
+async function makeCode(){
+ if(codeBusy)return;codeBusy=true;
+ try{syncIn();const code=await encodeCode(st);
+  st.bkAt=Date.now();st.bkP=st.pulls;st.bkNx=st.pulls+500;save();
+  $('#bkCode').value=`雀役ガチャ 引き継ぎコード（${fmtDT(st.bkAt)} ・ 図鑑${ownedN()}種 ・ ${st.pulls.toLocaleString()}回）\n${code}`;
+  $('#bkOut').hidden=false;$('#bkLen').textContent=`コード ${code.length.toLocaleString()}文字`;renderSave()}
+ catch(e){toast('コードを作れませんでした。もう一度お試しください')}
+ codeBusy=false}
+async function copyCode(){
+ const ta=$('#bkCode'),v=ta.value;if(!v)return;let ok=false;
+ try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
+ if(!ok){try{ta.focus();ta.select();ta.setSelectionRange(0,v.length);ok=document.execCommand('copy')}catch(e){}}
+ toast(ok?'コピーしました。メモ帳やLINEの自分用トークなどに貼って保管してください':'コピーできませんでした。コードの欄を長押しして「すべて選択」→「コピー」してください',4600)}
+const cmpRow=(k,a,b)=>`<tr><th>${k}</th><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+const ownedOf=s=>CARDS.filter(c=>s.owned[c.id]).length,achOf=s=>ACH.filter(a=>s.ach[a.id]).length;
+async function readCode(){
+ const v=$('#bkIn').value;if(!v.trim())return toast('引き継ぎコードを貼り付けてください');
+ try{pend=await decodeCode(v)}catch(e){pend=null;return toast(e&&e.message==='old'?'このブラウザではこのコードを読み込めません。新しいブラウザでお試しください':'コードを読み取れませんでした。最初から最後まで正しくコピーできているか確かめてください',4600)}
+ if(!pend)return toast('コードを読み取れませんでした');
+ syncIn();const empty=!st.pulls&&!st.exN&&!ownedN();
+ openModal(`<h3 class="mh">この記録を読み込みますか？</h3><div class="scroll"><table class="cmp"><thead><tr><th></th><th class="n">今の記録</th><th class="n">コードの記録</th></tr></thead><tbody>${cmpRow('図鑑',ownedN()+'種',ownedOf(pend)+'種')+cmpRow('ツモ回数',st.pulls.toLocaleString()+'回',pend.pulls.toLocaleString()+'回')+cmpRow('実績',achN()+'件',achOf(pend)+'件')+cmpRow('ポイント',(st.pt||0).toLocaleString()+'pt',pend.pt.toLocaleString()+'pt')+cmpRow('日付',st.ts?fmt(st.ts):'—',pend.bkAt?fmt(pend.bkAt):'—')}</tbody></table></div>`+
+  (empty?`<div class="row"><button class="gbtn" data-act="impMerge">読み込む</button><button class="ghost" data-act="cancel">やめる</button></div>`
+  :`<div class="row"><button class="gbtn" data-act="impMerge">今の記録と合わせる</button><button class="ghost" data-act="impReplace">コードの記録に置き換える</button><button class="ghost" data-act="cancel">やめる</button></div><p class="bksm" style="margin-top:12px">「合わせる」は両方の札・実績・履歴を残し、回数やポイントは多いほうに合わせます。「置き換える」は今の記録を消して、コードを作った時点の記録に戻します。</p>`),'sm')}
+function afterImport(msg){pend=null;$('#bkIn').value='';const g=checkAch(null);save();closeModal();refresh();renderGrid();renderRec();renderAch();toast(msg,3600);if(g.length)setTimeout(()=>achShow(g),1200)}
+acts.impMerge=()=>{if(!pend)return closeModal();syncIn();st=union(st,pend);afterImport('引き継ぎコードの記録を読み込みました')};
+acts.impReplace=()=>{if(!pend)return closeModal();const now=Date.now();st=Object.assign(pend,{snd:st.snd,rst:now,born:now});afterImport('コードの記録に置き換えました')};
+function renderSave(){
+ const ss=$('#svSt');
+ if(ss){let cls='ok',t=`このブラウザに自動で保存しています${st.ts?`（最終保存 ${fmtDT(st.ts)}）`:''}`;
+  if(!canStore){cls='ng';t='この環境では記録を保存できません。ページを閉じると記録が消えます。下のコードで控えるか、いつものブラウザで開いてください'}
+  else if(!saveOK){cls='ng';t='最後の保存に失敗しました。ブラウザの空き容量や設定を確かめてください'}
+  ss.className='svst '+cls;ss.textContent=t+(INAPP?'。アプリ内ブラウザで開いているため、ここでの記録は Safari や Chrome で開いたときとは別に保存されます':'')}
+ const bl=$('#bkLast');if(bl)bl.textContent=st.bkAt?`最後にコードを作った日時：${fmtDT(st.bkAt)}（その後 ${Math.max(0,st.pulls-st.bkP).toLocaleString()}回ツモ）`:'まだコードを作っていません。';
+ const nt=$('#bkNote');if(!nt)return;let h='';
+ if(!canStore)h='<p><b>この環境では記録を保存できません。</b>ページを閉じると消えるので、「記録・設定」の引き継ぎコードで控えてください。</p><div class="row"><button class="gbtn" data-bk="make">引き継ぎコードを作る</button></div>';
+ else if(INAPP&&!st.fl.inapp)h='<p>アプリ内ブラウザで開いています。ここでの記録は、Safari や Chrome などで開いたときとは<b>別に保存</b>されます。移すときは引き継ぎコードを使ってください。</p><div class="row"><button class="gbtn" data-bk="make">引き継ぎコードを作る</button><button class="ghost" data-bk="inapp">わかった</button></div>';
+ else if(!st.pulls&&!st.exN&&!ownedN())h='<p>別のブラウザや端末で遊んだ記録は、引き継ぎコードで移せます。</p><div class="row"><button class="ghost" data-bk="in">引き継ぎコードを入力する</button></div>';
+ else if(st.pulls>=(st.bkNx||150))h=`<p>${st.bkAt?`前回コードを作ってから <b>${Math.max(0,st.pulls-st.bkP).toLocaleString()}回</b> ツモりました。`:`<b>${st.pulls.toLocaleString()}回</b> ツモりました。`}記録が消えたときのために、引き継ぎコードを控えておくと安心です。</p><div class="row"><button class="gbtn" data-bk="make">引き継ぎコードを作る</button><button class="ghost" data-bk="later">あとで</button></div>`;
+ if(nt.dataset.h!==h){nt.dataset.h=h;nt.innerHTML=h;nt.hidden=!h}}
+function goBackup(mk){location.hash='kiroku';setTimeout(()=>{const b=$('#bk');if(b)b.scrollIntoView({block:'start'});if(mk)makeCode();else{const i=$('#bkIn');if(i)try{i.focus({preventScroll:true})}catch(e){}}},80)}
+$('#bkNote').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;
+ if(k==='make')goBackup(1);else if(k==='in')goBackup(0);
+ else if(k==='later'){syncIn();st.bkNx=st.pulls+300;save();renderSave()}
+ else if(k==='inapp'){syncIn();st.fl.inapp=1;save();renderSave()}});
+$('#bkMake').addEventListener('click',makeCode);
+$('#bkCopy').addEventListener('click',copyCode);
+$('#bkLoad').addEventListener('click',readCode);
+let persistAsked=false;function askPersist(){if(persistAsked)return;persistAsked=true;try{const s=navigator.storage;if(!s||!s.persist||/firefox/i.test(navigator.userAgent||''))return;s.persisted().then(p=>p||s.persist()).catch(()=>{})}catch(e){}}
 {const g0=checkAch(null),m=[];if(ptGrant)m.push(`これまでのツモ回数に応じて${ptGrant.toLocaleString()}ptを付与しました`);if(g0.length)m.push(`実績を${g0.length}件解除しました`);if(m.length){save();setTimeout(()=>toast(m.join('。')+(ptGrant?'。ガチャ画面の「ポイント交換所」で使えます':'')+'。',ptGrant?5200:3200),700)}}
 $('#howEx').innerHTML='<thead><tr><th>交換内容</th><th class="n">必要pt</th><th>出る札の確率</th></tr></thead><tbody>'+EXS.map(e=>`<tr><td><b>${e.n}</b></td><td class="n">${e.cost}pt</td><td>${e.nw?'未入手の札があるレア度（C〜XR）から、通常の比率で抽選':exRates(e).map(([r,v])=>`<span class="nw"><b class="r${r}">${RL(r)}</b> ${pf(v)}%</span>`).join(' ')}</td></tr>`).join('')+'</tbody>';
-window.addEventListener('storage',e=>{if(e.key===KEY&&!busy&&!$('#rv').classList.contains('on')){st=load();refresh()}});
+window.addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;if(busy||$('#rv').classList.contains('on'))return;if(syncIn())refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')idbFlush();else if(!busy&&!$('#rv').classList.contains('on')&&syncIn())refresh()});
+window.addEventListener('pagehide',idbFlush);
+if(recovered){save();setTimeout(()=>toast('予備の保存データから記録を復元しました',4200),900)}
+idbGet().then(raw=>{const o=parse(raw);const go=()=>{if(busy||$('#rv').classList.contains('on'))return setTimeout(go,700);syncIn();if(o){const before=sig(st),m=combine(st,o);if(sig(m)!==before){st=m;save();refresh();toast('ブラウザ内の予備データから記録を復元しました',4200);return}}const cur=JSON.stringify(st);if((st.pulls||st.exN)&&raw!==cur)idbPut(cur)};go()}).catch(()=>{});
 route();refresh();
 }
 </script>
